@@ -4,14 +4,16 @@
 
 **Send a file from Linux to an iPhone, or accept photos and files from the iPhone’s AirDrop share sheet.** PlumeDrop lives in your desktop tray. You do not need to install anything on the phone.
 
-[Download for Ubuntu](https://github.com/xavier-chen/PlumeDrop/releases/latest) · [Watch the 30-second demo](https://github.com/xavier-chen/PlumeDrop/releases/download/v0.2.0/PlumeDrop-30s-en.mp4) · [Watch in Chinese](https://github.com/xavier-chen/PlumeDrop/releases/download/v0.2.0/PlumeDrop-30s-zh.mp4)
+[Download for Ubuntu](https://github.com/xavier-chen/PlumeDrop/releases/latest) · [Installation](#install) · [Check compatibility](#check-compatibility)
 
-<details>
-<summary>Preview the 30-second demo without sound</summary>
+## 30-second demos
 
-[![Animated tour of receiving, sending and switching languages](docs/preview.gif)](https://github.com/xavier-chen/PlumeDrop/releases/download/v0.2.0/PlumeDrop-30s-en.mp4)
+| English | Simplified Chinese |
+| :---: | :---: |
+| https://github.com/user-attachments/assets/4a8b4835-2470-4b2b-b2a0-a94048f6b7bd | https://github.com/user-attachments/assets/d9e1613b-e887-491e-b862-ce53e61d9d99 |
+| [Download English MP4](https://github.com/xavier-chen/PlumeDrop/releases/download/v0.2.0/PlumeDrop-30s-en.mp4) | [Download Chinese MP4](https://github.com/xavier-chen/PlumeDrop/releases/download/v0.2.0/PlumeDrop-30s-zh.mp4) |
 
-</details>
+[View the silent GIF preview](docs/preview.gif)
 
 > **Hardware matters.** PlumeDrop is an experimental third-party implementation. Some Wi-Fi adapters need exclusive access and will disconnect from the internet during a session. Check your adapter before sharing. Apple does not provide or endorse this app.
 

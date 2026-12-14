@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policyconfig>
+  <vendor>PlumeDrop</vendor>
+  <icon_name>plumedrop</icon_name>
+  <action id="org.plumedrop.radio">
+    <description>PlumeDrop wireless sharing</description>
+    <description xml:lang="zh_CN">羽传 · 使用无线网卡</description>
+    <message>Allow PlumeDrop to start this wireless sharing session.</message>
+    <message xml:lang="zh_CN">羽传需要授权以建立本次隔空投送连接。</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/libexec/plumedrop-radio</annotate>
+  </action>
+</policyconfig>

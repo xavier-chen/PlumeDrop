@@ -1,0 +1,136 @@
+component Label inherits Text {
+    color: #22243d;
+    font-size: 14px;
+    vertical-alignment: center;
+    overflow: elide;
+}
+component Action inherits Rectangle {
+    in property <string> text;
+    in property <image> glyph;
+    in property <bool> icon-only: false;
+    in property <bool> show-icon: false;
+    in property <bool> filled: false;
+    in property <bool> stop: false;
+    in property <bool> enabled: true;
+    in property <bool> flat: false;
+    callback pressed;
+    opacity: enabled ? 1 : 0.46;
+    border-radius: 12px;
+    border-width: flat || filled ? 0px : 1px;
+    border-color: tap.has-hover ? #c6c5ff : #dedff0;
+    background: stop ? (tap.has-hover ? #b62a44 : #ce3551) : filled ? (tap.pressed ? #3830ba : tap.has-hover ? #5149d5 : #5a52e5) : tap.pressed ? #dcdafa : tap.has-hover ? #eeedff : flat ? transparent : white;
+    HorizontalLayout {
+        padding: 0px; spacing: 7px;
+        alignment: center;
+        if root.show-icon || root.icon-only: Image { source: root.glyph; width: 19px; height: 19px; y: (parent.height - self.height) / 2; }
+        if !root.icon-only: Label {
+            text: root.text;
+            font-size: root.flat ? 13px : 14px;
+            font-weight: 600;
+            color: root.filled || root.stop ? white : root.flat ? #5650d6 : #2b2d47;
+            min-width: self.preferred-width;
+        }
+    }
+    tap := TouchArea {enabled: root.enabled; mouse-cursor: pointer; clicked=>{root.pressed();}}
+    accessible-role: button;
+    accessible-label: text;
+    accessible-action-default=>{ if(root.enabled){root.pressed();} }
+}
+component Toggle inherits Rectangle {
+    in-out property <bool> on;
+    in property <bool> enabled: true;
+    width: 40px; height: 24px; border-radius: 12px;
+    background: on ? #5a52e5 : #bfc1d1;
+    opacity: enabled ? 1 : 0.4;
+    Rectangle { x: parent.on ? 19px : 3px; y: 3px; width: 18px; height: 18px; border-radius: 9px; background: white; animate x { duration: 110ms; } }
+    TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => {root.on = !root.on;} }
+    accessible-role: checkbox;
+    accessible-checked: on;
+    accessible-action-default => { if(root.enabled){root.on = !root.on;} }
+}
+export component Panel inherits Window {
+    title: root.zh ? "羽传 · PlumeDrop" : "PlumeDrop";
+    icon: @image-url("../assets/plumedrop.svg");
+    width: 416px; height: 488px;
+    background: #fafaff;
+    default-font-family: "Noto Sans CJK SC";
+    in property<bool> chinese;
+    in property<bool> system-chinese;
+    in-out property<int> draft-language;
+    private property<bool> zh: preferences ? (draft-language == 0 ? system-chinese : draft-language == 2) : chinese;
+    in property<string> device;
+    in property<string> status;
+    in property<string> directory;
+    in property<string> detail;
+    in property<bool> busy;
+    in property<bool> concurrent;
+    in property<bool> exclusive;
+    in property<bool> can-test;
+    in-out property<bool> preferences;
+    in-out property<string> draft-name;
+    in-out property<string> draft-folder;
+    in-out property<bool> draft-concurrent;
+    in-out property<bool> draft-startup;
+    callback act(string);
+    Rectangle {
+        x: 24px; y: 17px; width: 368px; height: 36px;
+        Image {x: 0px; source: @image-url("../assets/plumedrop.svg"); width: 31px; height: 31px; y: 2px;}
+        Label {x: 42px; height: parent.height; width: 230px; text: root.preferences ? (root.zh ? "羽传设置" : "PlumeDrop Settings") : (root.zh ? "羽传" : "PlumeDrop"); font-size: 17px; font-weight: 700;}
+        if !root.preferences: Action {x: 332px; width: 36px; height: 36px; flat: true; icon-only: true; text:(root.zh ? "设置" : "Settings"); glyph: @image-url("../assets/settings.svg"); enabled: !root.busy; pressed=>{root.act("settings");}}
+    }
+    if !root.preferences: Rectangle {
+        Image { x: 12px; y: 60px; width: 392px; height: 140px; source: @image-url("../assets/air.svg"); }
+        Label {x: 24px; width: 368px; y: 205px; height: 36px; text: root.device; font-size: 24px; font-weight: 700; horizontal-alignment: center;}
+        HorizontalLayout {
+            y: 247px; height: 24px; width: 100%; spacing: 7px; alignment: center;
+            Rectangle {width: 8px; height: 8px; y: 8px; border-radius: 4px; background: root.busy ? #16ae99 : #9597ae;}
+            Label {text: root.status; color: #626780; font-size: 13px; min-width: self.preferred-width; }
+        }
+        Label {x: 20px; y: 278px; width: 376px; height: 27px; text: root.concurrent ? (root.zh ? "并发模式（试验） · Wi-Fi 可能短暂中断" : "Concurrent mode (beta) · Wi-Fi may drop briefly") : (root.exclusive ? (root.zh ? "独占模式 · 收发期间 Wi-Fi 将断开" : "Exclusive mode · Sharing disconnects Wi-Fi") : (root.zh ? "实际连接模式取决于无线网卡" : "Sharing mode depends on your Wi-Fi adapter")); horizontal-alignment: center; font-size: 13px; color: #985713;}
+        Action {x: 24px; y: 318px; width: 368px; height: 48px;
+            filled: true; stop: root.busy; show-icon: !root.busy; glyph: @image-url("../assets/receive.svg");
+            text: root.busy ? (root.zh ? "停止传输" : "Stop Sharing") : (root.zh ? "开启接收 · 10 分钟" : "Receive for 10 Minutes");
+            pressed=>{root.act(root.busy ? "stop" : "ten");}
+        }
+        Action {x: 24px; y: 377px; width: 178px; height: 43px; text: (root.zh ? "持续接收" : "Keep Receiving"); enabled: !root.busy; pressed=>{root.act("continuous");}}
+        Action {x: 214px; y: 377px; width: 178px; height: 43px; text: (root.zh ? "发送文件" : "Send File"); show-icon: true; glyph: @image-url("../assets/send.svg"); enabled: !root.busy; pressed=>{root.act("send");}}
+        Action {x: 24px; y: 430px; width: 368px; height: 40px; flat: true; text: (root.zh ? "打开接收文件夹" : "Open Download Folder"); show-icon: true; glyph: @image-url("../assets/folder.svg"); pressed=>{root.act("folder");}}
+    }
+    if root.preferences: Rectangle {
+        x: 24px; y: 69px; width: 368px; height: 400px;
+        Rectangle {
+            x: 0px; y: 0px; width: 368px; height: 37px; border-radius: 11px; background: #ebebf6;
+            for name[i] in [root.zh ? "跟随系统" : "System", "English", "简体中文"]: Rectangle {
+                x: 3px + i * 121px; y: 3px; width: 120px; height: 31px;
+                border-radius: 9px;
+                background: root.draft-language == i ? #ffffff : selector.has-hover ? #e2e1ff : transparent;
+                Label { text: name; horizontal-alignment: center; font-size: 13px; font-weight: 600;
+                    color: root.draft-language == i ? #5049d2 : #5d6275; }
+                selector := TouchArea { mouse-cursor: pointer; clicked => { root.draft-language = i; } }
+                accessible-role: button;
+                accessible-label: name;
+                accessible-action-default => { root.draft-language = i; }
+            }
+        }
+        Label {x: 0px; y: 50px; text: (root.zh ? "设备名称" : "Device name"); height: 21px; font-weight: 600;}
+        Rectangle {
+            y: 76px; width: 368px; height: 42px; background: white; border-radius: 10px;
+            border-width: 1px; border-color: input.has-focus ? #5a52e5 : #dddfee;
+            input := TextInput {x: 13px; width: 342px; height: parent.height; text <=> root.draft-name; font-size: 14px; color: #292c4a; vertical-alignment: center; single-line: true; }
+        }
+        Label {x: 0px; text: (root.zh ? "接收文件夹" : "Download folder"); y: 130px; height: 22px; font-weight: 600;}
+        Rectangle {y: 156px; width: 368px; height: 44px; background: white; border-radius: 10px; border-width: 1px; border-color: #dddfee;
+            Label {x: 13px; width: 284px; height: 44px; color: #585e79; text: root.draft-folder; font-size: 13px;}
+            Action {x: 300px; width: 66px; height: 42px; flat: true; text:(root.zh ? "更换" : "Change"); pressed=>{root.act("choose");}}
+        }
+        Label {x: 0px; y: 214px; height: 22px; text: (root.zh ? "登录后启动托盘" : "Launch at login"); font-weight: 600;}
+        Toggle {x: 327px; y: 214px; on <=> root.draft-startup; accessible-label: (root.zh ? "登录后启动托盘" : "Launch at login");}
+        Label {x: 0px; y: 240px; height: 22px; text: (root.zh ? "只显示图标，不自动接收文件" : "Show the tray icon with receiving off."); font-size: 12px; color: #626780;}
+        Label {x: 0px; y: 270px; height: 22px; text: (root.zh ? "尝试 Wi-Fi 并发模式" : "Try concurrent Wi-Fi"); font-weight: 600;}
+        Toggle {x: 327px; y: 270px; on <=> root.draft-concurrent; enabled: root.can-test; accessible-label: (root.zh ? "尝试并发模式" : "Try concurrent Wi-Fi");}
+        Label {x: 0px; y: 299px; height: 20px; width: 368px; text: root.detail; font-size: 12px; color: #626780;}
+        Label {x: 0px; y: 319px; height: 22px; text: root.can-test ? (root.zh ? "可能短暂掉线，失败时不会自动切到独占模式。" : "Wi-Fi may drop. No automatic switch to exclusive mode.") : (root.zh ? "当前无线网卡没有适用的试验配置。" : "Concurrent mode is unavailable for this adapter."); color: #985713; font-size: 12px;}
+        Action {x: 0px; y: 354px; width: 116px; height: 44px; text:(root.zh ? "取消" : "Cancel"); pressed=>{root.preferences = false;}}
+        Action {x: 128px; y: 354px; width: 240px; height: 44px; filled: true; text:(root.zh ? "保存设置" : "Save Settings"); pressed=>{root.act("save");}}
+    }
+}

@@ -1,0 +1,21 @@
+[Desktop Entry]
+Type=Application
+Name=PlumeDrop
+Name[zh_CN]=羽传 PlumeDrop
+GenericName=Nearby File Sharing
+GenericName[zh_CN]=附近文件传输
+Comment=Send and receive files with AirDrop on Linux
+Comment[zh_CN]=通过隔空投送收发附近设备的文件
+Exec=/usr/bin/plumedrop
+Icon=plumedrop
+Terminal=false
+StartupNotify=false
+Categories=Network;FileTransfer;
+Keywords=AirDrop;Owly;PlumeDrop;Share;Transfer;
+Keywords[zh_CN]=AirDrop;Owly;PlumeDrop;隔空投送;羽传;文件传输;
+Actions=Settings;
+
+[Desktop Action Settings]
+Name=Settings
+Name[zh_CN]=设置
+Exec=/usr/bin/plumedrop --settings

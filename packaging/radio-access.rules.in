@@ -1,0 +1,11 @@
+// Optional per-account access to the packaged helper only. All other requests
+// fall through to the system policy. The helper rejects command-line arguments.
+polkit.addRule(function(action, subject) {
+    if (action.id === "org.plumedrop.radio" &&
+        action.lookup("program") === "/usr/libexec/plumedrop-radio" &&
+        action.lookup("user") === "root" &&
+        subject.local === true && subject.active === true &&
+        subject.user === "@ACCOUNT@" && subject.isInGroup("sudo")) {
+        return polkit.Result.YES;
+    }
+});
